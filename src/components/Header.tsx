@@ -11,6 +11,7 @@ import { truncateAddress } from '@/lib/utils';
 const navLinks = [
   { href: '/', label: 'Discover' },
   { href: '/categories', label: 'Categories' },
+  { href: '/explorer', label: 'Explorer' },
   { href: '/submit', label: 'Submit Agent' },
   { href: '/how-it-works', label: 'How It Works' },
 ];

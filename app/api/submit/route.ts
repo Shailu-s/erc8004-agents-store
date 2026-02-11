@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { dbAddSubmission, dbGetSubmissions } from '@/lib/db';
 
 /**
- * POST /api/submit — Submit a new AI agent
- *
- * Currently stores submissions in-memory (would go to Supabase in production).
- * Each submission gets a unique ID and 'pending' status for review.
+ * POST /api/submit — Submit a new AI agent (persisted to SQLite)
  */
 
 interface SubmissionPayload {
@@ -22,9 +20,6 @@ interface SubmissionPayload {
   price: string;
   submittedBy?: string;
 }
-
-// In-memory store (would be Supabase in production)
-const submissions: Array<SubmissionPayload & { id: string; submittedAt: string; status: string }> = [];
 
 export async function POST(request: NextRequest) {
   try {
@@ -52,14 +47,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const submission = {
-      ...body,
-      id: `sub_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-      submittedAt: new Date().toISOString(),
-      status: 'pending',
-    };
-
-    submissions.push(submission);
+    const submission = dbAddSubmission({
+      name: body.name,
+      shortDescription: body.shortDescription,
+      description: body.description,
+      category: body.category,
+      tags: body.tags,
+      website: body.website,
+      demoUrl: body.demoUrl,
+      contractAddress: body.contractAddress,
+      blockchain: body.blockchain,
+      difficulty: body.difficulty,
+      isFree: body.isFree,
+      price: body.price,
+      submittedBy: body.submittedBy || 'anonymous',
+    });
 
     return NextResponse.json({
       success: true,
@@ -68,24 +70,26 @@ export async function POST(request: NextRequest) {
         id: submission.id,
         name: submission.name,
         status: submission.status,
-        submittedAt: submission.submittedAt,
+        submittedAt: submission.created_at,
       },
     });
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json(
-      { error: 'Failed to process submission. Please try again.' },
+      { error: `Failed to process submission: ${message}` },
       { status: 500 }
     );
   }
 }
 
 export async function GET() {
+  const submissions = dbGetSubmissions();
   return NextResponse.json({
     submissions: submissions.map((s) => ({
       id: s.id,
       name: s.name,
       status: s.status,
-      submittedAt: s.submittedAt,
+      submittedAt: s.created_at,
     })),
     count: submissions.length,
   });

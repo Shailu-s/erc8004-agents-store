@@ -156,9 +156,80 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         ethereum.on('chainChanged', handleChainChanged);
 
         localStorage.setItem('wallet_connected', JSON.stringify({ address, type: 'metamask' }));
+      } else if (type === 'walletconnect') {
+        // Dynamic import WalletConnect to avoid bundling issues
+        try {
+          const { default: EthereumProvider } = await import('@walletconnect/ethereum-provider');
+          const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+          if (!projectId) throw new Error('WalletConnect project ID not configured.');
+
+          const provider = await EthereumProvider.init({
+            projectId,
+            chains: [1], // Ethereum Mainnet
+            showQrModal: true,
+            optionalChains: [137, 8453, 42161], // Polygon, Base, Arbitrum
+          });
+
+          await provider.enable();
+          const accounts = provider.accounts;
+          if (!accounts || accounts.length === 0) {
+            throw new Error('No accounts returned from WalletConnect.');
+          }
+
+          const address = accounts[0];
+          setState({
+            isConnected: true,
+            address,
+            walletType: 'walletconnect',
+            isConnecting: false,
+            showModal: false,
+            error: null,
+            balance: null,
+            chainId: null,
+          });
+
+          // Fetch balance using the WC provider
+          try {
+            const balanceHex = (await provider.request({ method: 'eth_getBalance', params: [address, 'latest'] })) as string;
+            const wei = parseInt(balanceHex, 16);
+            const eth = (wei / 1e18).toFixed(4);
+            setState((prev) => ({ ...prev, balance: eth }));
+
+            const chainIdHex = (await provider.request({ method: 'eth_chainId' })) as string;
+            setState((prev) => ({ ...prev, chainId: chainIdHex }));
+          } catch {
+            // Balance fetch failed
+          }
+
+          provider.on('accountsChanged', (newAccounts: string[]) => {
+            if (newAccounts.length === 0) {
+              setState({
+                isConnected: false, address: null, walletType: null,
+                isConnecting: false, showModal: false, error: null, balance: null, chainId: null,
+              });
+              localStorage.removeItem('wallet_connected');
+            } else {
+              setState((prev) => ({ ...prev, address: newAccounts[0] }));
+              localStorage.setItem('wallet_connected', JSON.stringify({ address: newAccounts[0], type: 'walletconnect' }));
+            }
+          });
+
+          provider.on('disconnect', () => {
+            setState({
+              isConnected: false, address: null, walletType: null,
+              isConnecting: false, showModal: false, error: null, balance: null, chainId: null,
+            });
+            localStorage.removeItem('wallet_connected');
+          });
+
+          localStorage.setItem('wallet_connected', JSON.stringify({ address, type: 'walletconnect' }));
+        } catch (wcErr) {
+          const msg = wcErr instanceof Error ? wcErr.message : 'WalletConnect failed';
+          throw new Error(msg);
+        }
       } else {
         await new Promise((resolve) => setTimeout(resolve, 800));
-        throw new Error(`${type === 'walletconnect' ? 'WalletConnect' : 'Coinbase Wallet'} integration coming soon. Please use MetaMask for now.`);
+        throw new Error('Coinbase Wallet integration coming soon. Please use MetaMask or WalletConnect.');
       }
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to connect wallet';

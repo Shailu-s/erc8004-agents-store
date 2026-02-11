@@ -102,7 +102,7 @@ export default function Home() {
           <div className="max-w-4xl mx-auto text-center">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 border border-white/10 rounded-full mb-6 animate-fadeIn">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              <span className="text-sm text-slate-300 font-medium">
+              <span className="text-sm text-white/90 font-medium">
                 {stats.totalAgents} AI agents from the real ecosystem
               </span>
             </div>
@@ -156,7 +156,7 @@ export default function Home() {
                 </div>
                 <div>
                   <p className="text-xl font-bold text-slate-900">{stat.value}</p>
-                  <p className="text-xs text-slate-500">{stat.label}</p>
+                  <p className="text-xs text-slate-600 font-medium">{stat.label}</p>
                 </div>
               </div>
             ))}
@@ -173,7 +173,7 @@ export default function Home() {
               <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2">
                 Find the perfect AI agent
               </h2>
-              <p className="text-slate-500">
+              <p className="text-slate-600">
                 Search {allAgents.length} agents from the onchain ecosystem
               </p>
             </div>
@@ -193,7 +193,7 @@ export default function Home() {
             <div className="flex items-center justify-between mb-8">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">Featured Agents</h2>
-                <p className="text-sm text-slate-500 mt-1">Real projects handpicked for quality</p>
+                <p className="text-sm text-slate-600 mt-1">Real projects handpicked for quality</p>
               </div>
               <Link
                 href="/categories"
@@ -217,7 +217,7 @@ export default function Home() {
               <h2 className="text-2xl font-bold text-slate-900">
                 {isFiltering ? 'Search Results' : 'All Agents'}
               </h2>
-              <p className="text-sm text-slate-400 mt-1">
+              <p className="text-sm text-slate-600 mt-1">
                 {filteredAgents.length} agent{filteredAgents.length !== 1 ? 's' : ''}
                 {selectedCategory !== 'all' && ` in ${CATEGORY_META[selectedCategory]?.label}`}
                 {showFreeOnly && ' (Free only)'}
@@ -290,7 +290,7 @@ export default function Home() {
                 <Search className="w-8 h-8 text-slate-300" />
               </div>
               <h3 className="text-lg font-semibold text-slate-900 mb-2">No agents found</h3>
-              <p className="text-slate-500 mb-6 max-w-md mx-auto">
+              <p className="text-slate-600 mb-6 max-w-md mx-auto">
                 Try adjusting your search or filters to find what you&apos;re looking for.
               </p>
               <button
@@ -312,7 +312,7 @@ export default function Home() {
           <div className="flex items-center justify-between mb-8">
             <div>
               <h2 className="text-2xl font-bold text-slate-900">Browse Categories</h2>
-              <p className="text-sm text-slate-500 mt-1">Explore agents organized by what they do</p>
+              <p className="text-sm text-slate-600 mt-1">Explore agents organized by what they do</p>
             </div>
             <Link
               href="/categories"
@@ -340,7 +340,7 @@ export default function Home() {
                 >
                   <span className="text-2xl mb-1.5">{meta.emoji}</span>
                   <span className="font-semibold text-xs text-slate-900">{meta.label}</span>
-                  <span className="text-[10px] text-slate-400 mt-0.5">{count}</span>
+                  <span className="text-[11px] text-slate-600 mt-0.5">{count} agents</span>
                 </button>
               );
             })}
@@ -361,7 +361,7 @@ export default function Home() {
                     <feature.icon className="w-6 h-6" />
                   </div>
                   <h3 className="font-semibold text-slate-900 mb-2">{feature.title}</h3>
-                  <p className="text-sm text-slate-500 leading-relaxed">{feature.description}</p>
+                  <p className="text-sm text-slate-600 leading-relaxed">{feature.description}</p>
                 </div>
               ))}
             </div>
@@ -377,7 +377,7 @@ export default function Home() {
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
                 The onchain agent economy is here
               </h2>
-              <p className="text-slate-400 mb-8 max-w-xl mx-auto leading-relaxed">
+              <p className="text-slate-300 mb-8 max-w-xl mx-auto leading-relaxed">
                 ERC-8004 launched on Ethereum mainnet. Join {formatNumber(stats.activeUsers)} users
                 discovering the future of autonomous AI agents.
               </p>

@@ -16,8 +16,8 @@ const walletOptions = [
     id: 'walletconnect',
     name: 'WalletConnect',
     icon: '🔗',
-    description: 'Coming soon — scan QR with mobile wallet',
-    realConnection: false,
+    description: 'Scan QR code with any mobile wallet',
+    realConnection: true,
   },
   {
     id: 'coinbase',
@@ -162,8 +162,8 @@ export default function WalletModal() {
 
         {/* Footer */}
         <div className="px-6 py-4 bg-slate-50 border-t border-slate-100">
-          <p className="text-xs text-center text-slate-400">
-            MetaMask connects to your real wallet. Other providers coming soon.
+          <p className="text-xs text-center text-slate-500">
+            MetaMask and WalletConnect are real wallet connections. Coinbase Wallet coming soon.
           </p>
         </div>
       </div>

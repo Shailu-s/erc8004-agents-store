@@ -40,6 +40,7 @@ const Footer: React.FC = () => {
             <ul className="space-y-3">
               <li><Link href="/" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Discover Agents</Link></li>
               <li><Link href="/categories" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Categories</Link></li>
+              <li><Link href="/explorer" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">On-Chain Explorer</Link></li>
               <li><Link href="/bookmarks" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">My Agents</Link></li>
               <li><a href="https://etherscan.io/address/0x8004a6090Cd10A7288092483047B097295Fb8847" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">ERC-8004 Registry</a></li>
             </ul>

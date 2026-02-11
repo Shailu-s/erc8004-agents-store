@@ -99,7 +99,7 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
         </div>
 
         {/* Description */}
-        <p className="text-slate-500 text-sm leading-relaxed line-clamp-2 mb-4 flex-1">
+        <p className="text-slate-600 text-sm leading-relaxed line-clamp-2 mb-4 flex-1">
           {agent.shortDescription}
         </p>
       </Link>
@@ -109,7 +109,7 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
         {agent.tags.slice(0, 3).map((tag) => (
           <span
             key={tag}
-            className="px-2 py-0.5 bg-slate-50 text-slate-500 rounded-md text-xs border border-slate-100"
+            className="px-2 py-0.5 bg-slate-50 text-slate-600 rounded-md text-xs border border-slate-100"
           >
             {tag}
           </span>
@@ -143,12 +143,12 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-1.5">
             <span className={`w-1.5 h-1.5 rounded-full ${difficulty.dotColor}`} />
-            <span className="text-xs text-slate-500">{difficulty.label}</span>
+            <span className="text-xs text-slate-600">{difficulty.label}</span>
           </div>
           {agent.usageCount && (
             <>
               <span className="text-slate-300 hidden sm:inline">|</span>
-              <span className="text-xs text-slate-400 hidden sm:inline">{formatNumber(agent.usageCount)} uses</span>
+              <span className="text-xs text-slate-500 hidden sm:inline">{formatNumber(agent.usageCount)} uses</span>
             </>
           )}
         </div>
