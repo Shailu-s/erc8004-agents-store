@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import AgentCard from '@/components/AgentCard';
 import SearchBar from '@/components/SearchBar';
-import { AIAgent, AgentCategory, CATEGORY_META } from '@/types/agent';
+import { AIAgent, AgentCategory, AgentCapability, CATEGORY_META, TASK_CAPABILITY_META } from '@/types/agent';
 import { agents as allAgents, getStats, getFeaturedAgents } from '@/data/agents';
 import { formatNumber } from '@/lib/utils';
 import Link from 'next/link';
@@ -35,6 +35,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<AgentCategory | 'all'>('all');
   const [showFreeOnly, setShowFreeOnly] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<AgentCapability | null>(null);
   const [sortBy, setSortBy] = useState('rating');
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -63,6 +64,10 @@ export default function Home() {
       filtered = filtered.filter((agent) => agent.isFree);
     }
 
+    if (selectedTask) {
+      filtered = filtered.filter((agent) => agent.capabilities?.includes(selectedTask));
+    }
+
     // Sort
     filtered.sort((a, b) => {
       switch (sortBy) {
@@ -76,7 +81,7 @@ export default function Home() {
 
     setFilteredAgents(filtered);
     setCurrentPage(1);
-  }, [searchQuery, selectedCategory, showFreeOnly, sortBy]);
+  }, [searchQuery, selectedCategory, showFreeOnly, selectedTask, sortBy]);
 
   const handleSearch = useCallback((query: string) => setSearchQuery(query), []);
   const handleCategoryChange = useCallback((category: AgentCategory | 'all') => setSelectedCategory(category), []);
@@ -89,7 +94,7 @@ export default function Home() {
     [filteredAgents, currentPage]
   );
 
-  const isFiltering = searchQuery || selectedCategory !== 'all' || showFreeOnly;
+  const isFiltering = searchQuery || selectedCategory !== 'all' || showFreeOnly || selectedTask !== null;
 
   return (
     <div className="min-h-screen">
@@ -164,6 +169,48 @@ export default function Home() {
 
       {/* ===== MAIN CONTENT ===== */}
       <div className="container mx-auto px-4 sm:px-6 py-12 md:py-16">
+        {/* What do you need? — task-first discovery */}
+        <section className="mb-12">
+          <h2 className="text-xl md:text-2xl font-bold text-slate-900 mb-2 text-center">
+            What do you need?
+          </h2>
+          <p className="text-slate-600 text-center mb-6 max-w-xl mx-auto">
+            Pick a task — we&apos;ll show agents that can do it. Then run the agent and get it done here.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {(Object.entries(TASK_CAPABILITY_META) as [AgentCapability, { label: string; emoji: string }][]).map(([cap, meta]) => (
+              <button
+                key={cap}
+                onClick={() => {
+                  setSelectedTask(selectedTask === cap ? null : cap);
+                  document.getElementById('search-section')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all border-2 ${
+                  selectedTask === cap
+                    ? 'border-teal-500 bg-teal-50 text-teal-700'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <span className="mr-1.5">{meta.emoji}</span>
+                {meta.label}
+              </button>
+            ))}
+          </div>
+          {selectedTask && (
+            <p className="text-center mt-3 text-sm text-slate-600">
+              Showing agents that can: <strong>{TASK_CAPABILITY_META[selectedTask].label}</strong>
+              {' — '}
+              <button
+                type="button"
+                onClick={() => setSelectedTask(null)}
+                className="text-teal-600 hover:underline"
+              >
+                clear
+              </button>
+            </p>
+          )}
+        </section>
+
         {/* Search Section */}
         <section id="search-section" className="mb-16 scroll-mt-24">
           <div className="max-w-3xl mx-auto">
@@ -296,6 +343,7 @@ export default function Home() {
                   setSearchQuery('');
                   setSelectedCategory('all');
                   setShowFreeOnly(false);
+                  setSelectedTask(null);
                 }}
                 className="px-6 py-2.5 bg-teal-500 hover:bg-teal-600 text-white rounded-xl text-sm font-semibold transition-colors"
               >

@@ -29,7 +29,20 @@ export interface AIAgent {
   explorerUrl?: string;
   /** Token symbol if the agent has an associated token */
   tokenSymbol?: string;
+  /** Task types this agent can do (for discovery: "What do you need?") */
+  capabilities?: AgentCapability[];
 }
+
+/** Task-based capability for discovery (ERC-8004 / AgentURI-style) */
+export type AgentCapability =
+  | 'smart-contract'
+  | 'audit'
+  | 'summarize'
+  | 'trading-signals'
+  | 'content'
+  | 'research'
+  | 'code-help'
+  | 'defi';
 
 export type AgentCategory =
   | 'trading'
@@ -106,6 +119,18 @@ export function getExplorerUrl(contractAddress: string, blockchain: string): str
   const base = explorers[blockchain] || explorers.ethereum;
   return `${base}${contractAddress}`;
 }
+
+/** Task capability labels for "What do you need?" discovery */
+export const TASK_CAPABILITY_META: Record<AgentCapability, { label: string; emoji: string }> = {
+  'smart-contract': { label: 'Write smart contract', emoji: '📜' },
+  'audit': { label: 'Audit contract', emoji: '🔒' },
+  'summarize': { label: 'Summarize document', emoji: '📄' },
+  'trading-signals': { label: 'Trading signals', emoji: '📈' },
+  'content': { label: 'Content / copy', emoji: '✍️' },
+  'research': { label: 'Research & analysis', emoji: '🔍' },
+  'code-help': { label: 'Code help', emoji: '💻' },
+  'defi': { label: 'DeFi / swap', emoji: '🔄' },
+};
 
 /** ERC-8004 Identity Registry on Ethereum mainnet */
 export const ERC8004_REGISTRY = '0x8004a6090Cd10A7288092483047B097295Fb8847';

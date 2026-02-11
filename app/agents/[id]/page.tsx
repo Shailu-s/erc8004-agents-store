@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -18,6 +18,8 @@ import {
   Heart,
   Rocket,
   FileSearch,
+  MessageSquare,
+  Loader2,
 } from 'lucide-react';
 import { getAgentById, getRelatedAgents, mockReviews } from '@/data/agents';
 import { getCategoryColor, getDifficultyConfig, getBlockchainConfig, formatPrice, formatNumber, truncateAddress, timeAgo } from '@/lib/utils';
@@ -28,14 +30,28 @@ import { useToast } from '@/context/ToastContext';
 import { useWallet } from '@/context/WalletContext';
 import { useBookmarks } from '@/context/BookmarkContext';
 
+interface ApiReview {
+  id: number;
+  agent_id: string;
+  wallet_address: string;
+  user_name: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+}
+
 export default function AgentDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const agent = getAgentById(id);
   const { showToast } = useToast();
-  const { isConnected } = useWallet();
+  const { isConnected, address } = useWallet();
   const { isBookmarked, toggleBookmark, markTried } = useBookmarks();
-  const [copied, setCopied] = React.useState(false);
+  const [copied, setCopied] = useState(false);
+  const [reviewsFromApi, setReviewsFromApi] = useState<ApiReview[]>([]);
+  const [onChainVerified, setOnChainVerified] = useState<boolean | null>(null);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, comment: '' });
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   if (!agent) {
     return (
@@ -56,8 +72,62 @@ export default function AgentDetailPage() {
   }
 
   const relatedAgents = getRelatedAgents(id);
-  const reviews = mockReviews[id] || [];
+  const mockList = mockReviews[id] || [];
+  const reviews = reviewsFromApi.length > 0
+    ? reviewsFromApi.map((r) => ({ id: `db-${r.id}`, agentId: r.agent_id, userId: r.wallet_address, userName: r.user_name, rating: r.rating, comment: r.comment, createdAt: new Date(r.created_at) }))
+    : mockList;
   const difficulty = getDifficultyConfig(agent.difficulty);
+
+  useEffect(() => {
+    fetch(`/api/reviews?agentId=${id}`)
+      .then((res) => res.json())
+      .then((data) => data.reviews && setReviewsFromApi(data.reviews))
+      .catch(() => {});
+  }, [id]);
+
+  useEffect(() => {
+    if (!agent?.contractAddress || agent.contractAddress.length < 40) return;
+    fetch('/api/onchain')
+      .then((res) => res.json())
+      .then((data) => {
+        const found = data.agents?.find((a: { id: string }) => a.id === id);
+        setOnChainVerified(found?.verified ?? false);
+      })
+      .catch(() => setOnChainVerified(false));
+  }, [id, agent?.contractAddress]);
+
+  const handleSubmitReview = async () => {
+    if (!isConnected || !address || !reviewForm.comment.trim()) {
+      showToast('Connect wallet and enter a comment to submit a review', 'info');
+      return;
+    }
+    setSubmittingReview(true);
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          agentId: id,
+          walletAddress: address,
+          userName: address.slice(0, 6) + '...' + address.slice(-4),
+          rating: reviewForm.rating,
+          comment: reviewForm.comment.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.review) {
+        setReviewsFromApi((prev) => [{ ...data.review, agent_id: id } as ApiReview, ...prev]);
+        setReviewForm({ rating: 5, comment: '' });
+        showToast('Review submitted!', 'success');
+      } else {
+        showToast(data.error || 'Failed to submit review', 'error');
+      }
+    } catch {
+      showToast('Failed to submit review', 'error');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
   const blockchain = getBlockchainConfig(agent.blockchain);
   const categoryColor = getCategoryColor(agent.category);
 
@@ -142,6 +212,11 @@ export default function AgentDetailPage() {
                 {agent.tokenSymbol && (
                   <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-violet-100 text-violet-700 border border-violet-200">
                     ${agent.tokenSymbol}
+                  </span>
+                )}
+                {onChainVerified === true && (
+                  <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                    <FileSearch className="w-3 h-3" /> On-chain verified
                   </span>
                 )}
               </div>
@@ -288,11 +363,47 @@ export default function AgentDetailPage() {
               </div>
             </section>
 
-            {/* Reviews */}
+            {/* Reviews — from DB + submit form */}
             <section>
-              <h2 className="text-xl font-semibold text-slate-900 mb-4">
+              <h2 className="text-xl font-semibold text-slate-900 mb-4 flex items-center gap-2">
+                <MessageSquare className="w-5 h-5 text-teal-600" />
                 Reviews {reviews.length > 0 && `(${reviews.length})`}
               </h2>
+
+              {isConnected && (
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
+                  <p className="text-sm font-medium text-slate-900 mb-3">Write a review</p>
+                  <div className="flex gap-2 mb-3">
+                    {[1, 2, 3, 4, 5].map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setReviewForm((prev) => ({ ...prev, rating: r }))}
+                        className="p-1 rounded hover:bg-slate-100 transition-colors"
+                      >
+                        <Star className={`w-5 h-5 ${r <= reviewForm.rating ? 'text-amber-400 fill-amber-400' : 'text-slate-300'}`} />
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    value={reviewForm.comment}
+                    onChange={(e) => setReviewForm((prev) => ({ ...prev, comment: e.target.value }))}
+                    placeholder="Share your experience with this agent..."
+                    rows={2}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 mb-3"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSubmitReview}
+                    disabled={submittingReview || !reviewForm.comment.trim()}
+                    className="px-4 py-2 bg-teal-500 hover:bg-teal-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl flex items-center gap-2"
+                  >
+                    {submittingReview ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                    Submit review
+                  </button>
+                </div>
+              )}
+
               {reviews.length > 0 ? (
                 <div className="space-y-4">
                   {reviews.map((review) => (
@@ -326,7 +437,7 @@ export default function AgentDetailPage() {
                 </div>
               ) : (
                 <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
-                  <p className="text-slate-500">No reviews yet. Be the first to try this agent!</p>
+                  <p className="text-slate-500">No reviews yet. {isConnected ? 'Write one above!' : 'Connect your wallet to leave a review.'}</p>
                 </div>
               )}
             </section>

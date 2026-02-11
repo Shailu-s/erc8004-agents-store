@@ -1,8 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Zap, Loader2, ExternalLink, CheckCircle } from 'lucide-react';
-import { AIAgent } from '@/types/agent';
+import { Zap, Loader2, ExternalLink, CheckCircle, Lightbulb } from 'lucide-react';
+import { AIAgent, AgentCapability, TASK_CAPABILITY_META } from '@/types/agent';
+
+const SUGGESTED_PROMPTS: Record<AgentCapability, string> = {
+  'smart-contract': 'Write a simple ERC20 token contract in Solidity with mint, transfer, and approve. Include NatSpec comments.',
+  'audit': 'Review a typical ERC20 contract for security issues and gas optimizations. List top 3 recommendations.',
+  'summarize': 'Summarize the following in 3 bullet points: [paste your text]',
+  'trading-signals': 'Give me a short crypto market sentiment and one actionable trading idea for the next 24 hours.',
+  'content': 'Write a short blog intro paragraph for a crypto project launch announcement.',
+  'research': 'List 3 key on-chain metrics I should track for DeFi protocols and why they matter.',
+  'code-help': 'Explain what a typical Solidity safeTransferFrom does and suggest one gas optimization.',
+  'defi': "What's the best way to swap ETH for USDC with minimal slippage? Steps in 3 bullets.",
+};
 
 interface RunAgentWidgetProps {
   agent: AIAgent;
@@ -96,10 +107,30 @@ export default function RunAgentWidget({ agent, compact }: RunAgentWidgetProps) 
       <textarea
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
-        placeholder="e.g. Summarize the latest crypto market sentiment in 3 bullet points"
+        placeholder="e.g. Write a simple ERC20 contract, or summarize a document..."
         rows={3}
         className="w-full px-4 py-3 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-400 resize-none"
       />
+
+      {agent.capabilities && agent.capabilities.length > 0 && (
+        <div className="mt-3">
+          <p className="text-xs font-medium text-slate-500 mb-2 flex items-center gap-1">
+            <Lightbulb className="w-3.5 h-3.5" /> Suggested tasks
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {agent.capabilities.map((cap) => (
+              <button
+                key={cap}
+                type="button"
+                onClick={() => setPrompt(SUGGESTED_PROMPTS[cap])}
+                className="px-3 py-1.5 bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-700 rounded-lg text-xs font-medium border border-slate-200 hover:border-teal-200 transition-colors"
+              >
+                {TASK_CAPABILITY_META[cap].emoji} {TASK_CAPABILITY_META[cap].label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3 mt-4">
         <button
