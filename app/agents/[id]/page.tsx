@@ -23,6 +23,7 @@ import { getAgentById, getRelatedAgents, mockReviews } from '@/data/agents';
 import { getCategoryColor, getDifficultyConfig, getBlockchainConfig, formatPrice, formatNumber, truncateAddress, timeAgo } from '@/lib/utils';
 import { CATEGORY_META, STATUS_META, ERC8004_REGISTRY_URL, getExplorerUrl } from '@/types/agent';
 import AgentCard from '@/components/AgentCard';
+import RunAgentWidget from '@/components/RunAgentWidget';
 import { useToast } from '@/context/ToastContext';
 import { useWallet } from '@/context/WalletContext';
 import { useBookmarks } from '@/context/BookmarkContext';
@@ -228,6 +229,11 @@ export default function AgentDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-10">
+            {/* Run agent now */}
+            <section>
+              <RunAgentWidget agent={agent} />
+            </section>
+
             {/* Details */}
             <section>
               <h2 className="text-xl font-semibold text-slate-900 mb-4">About this Agent</h2>

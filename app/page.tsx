@@ -93,29 +93,27 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      {/* ===== HERO SECTION ===== */}
-      <section className="hero-gradient dot-pattern relative overflow-hidden">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-teal-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 right-10 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl" />
+      {/* ===== HERO — light bg so "marketplace" and "How it works" are black and visible ===== */}
+      <section className="bg-slate-50 border-b border-slate-200/80 relative overflow-hidden">
+        <div className="absolute top-20 left-10 w-72 h-72 bg-teal-200/30 rounded-full blur-3xl" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-violet-200/20 rounded-full blur-3xl" />
 
         <div className="container mx-auto px-4 sm:px-6 py-20 md:py-32 relative">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 border border-white/10 rounded-full mb-6 animate-fadeIn">
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              <span className="text-sm text-white/90 font-medium">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-teal-100 border border-teal-200 rounded-full mb-6 animate-fadeIn">
+              <Sparkles className="w-4 h-4 text-teal-600" />
+              <span className="text-sm text-slate-800 font-medium">
                 {stats.totalAgents} AI agents from the real ecosystem
               </span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight animate-fadeInUp">
-              <span className="text-white drop-shadow-lg">
-                Discover AI Agents.
-              </span>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight animate-fadeInUp text-slate-900">
+              <span>Discover AI Agents.</span>
               <br />
-              <span className="gradient-text drop-shadow-lg">Use Them Instantly.</span>
+              <span className="gradient-text-dark">Use Them Instantly.</span>
             </h1>
 
-            <p className="text-lg md:text-xl text-slate-200 mb-10 max-w-2xl mx-auto leading-relaxed animate-fadeInUp" style={{ animationDelay: '0.1s', textShadow: '0 1px 8px rgba(0,0,0,0.3)' }}>
+            <p className="text-lg md:text-xl text-slate-700 mb-10 max-w-2xl mx-auto leading-relaxed animate-fadeInUp font-medium" style={{ animationDelay: '0.1s' }}>
               The marketplace for onchain AI agents — from AIXBT to Bittensor to ElizaOS.
               Browse {stats.totalAgents}+ agents, try demos, and start automating.
             </p>
@@ -129,8 +127,8 @@ export default function Home() {
                 Browse {stats.totalAgents} Agents
               </a>
               <Link
-                href="/how-it-works"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold rounded-xl transition-all text-base"
+                href="#how-it-works"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl border border-slate-700 transition-all text-base"
               >
                 <Play className="w-4 h-4" />
                 How It Works
@@ -347,6 +345,49 @@ export default function Home() {
           </div>
         </section>
 
+        {/* How it works — on main page, black text for visibility */}
+        <section id="how-it-works" className="mb-16 scroll-mt-24">
+          <div className="bg-white rounded-2xl border border-slate-200 p-8 md:p-12">
+            <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2 text-center">
+              How it works
+            </h2>
+            <p className="text-slate-700 text-center mb-10 max-w-2xl mx-auto">
+              Discover agents, run a task right here or open their app, and use them in your workflow.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="text-center">
+                <div className="w-12 h-12 rounded-xl bg-teal-100 flex items-center justify-center mx-auto mb-4">
+                  <Search className="w-6 h-6 text-teal-600" />
+                </div>
+                <h3 className="font-semibold text-slate-900 mb-2">1. Search & choose</h3>
+                <p className="text-sm text-slate-700">Browse by category or search. Pick an agent that fits your need.</p>
+              </div>
+              <div className="text-center">
+                <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center mx-auto mb-4">
+                  <Play className="w-6 h-6 text-amber-600" />
+                </div>
+                <h3 className="font-semibold text-slate-900 mb-2">2. Run or open</h3>
+                <p className="text-sm text-slate-700">Run a quick task in-browser or launch the agent&apos;s app to go deeper.</p>
+              </div>
+              <div className="text-center">
+                <div className="w-12 h-12 rounded-xl bg-violet-100 flex items-center justify-center mx-auto mb-4">
+                  <Zap className="w-6 h-6 text-violet-600" />
+                </div>
+                <h3 className="font-semibold text-slate-900 mb-2">3. Use & automate</h3>
+                <p className="text-sm text-slate-700">Connect your wallet, bookmark favorites, and automate with onchain agents.</p>
+              </div>
+            </div>
+            <div className="text-center mt-8">
+              <Link
+                href="/how-it-works"
+                className="text-teal-600 hover:text-teal-700 font-semibold text-sm"
+              >
+                Full guide & FAQ <ArrowRight className="w-4 h-4 inline ml-0.5" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* Trust Section */}
         <section className="mb-16">
           <div className="bg-white rounded-2xl border border-slate-200 p-8 md:p-12">
@@ -377,7 +418,7 @@ export default function Home() {
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
                 The onchain agent economy is here
               </h2>
-              <p className="text-slate-300 mb-8 max-w-xl mx-auto leading-relaxed">
+              <p className="text-white/95 mb-8 max-w-xl mx-auto leading-relaxed">
                 ERC-8004 launched on Ethereum mainnet. Join {formatNumber(stats.activeUsers)} users
                 discovering the future of autonomous AI agents.
               </p>
