@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Zap, User, Search, Menu, X, Wallet, LogOut, ChevronDown } from 'lucide-react';
+import { Zap, User, Search, Menu, X, Wallet, LogOut, ChevronDown, Heart, Coins } from 'lucide-react';
 import { useWallet } from '@/context/WalletContext';
+import { useBookmarks } from '@/context/BookmarkContext';
 import { truncateAddress } from '@/lib/utils';
 
 const navLinks = [
@@ -18,7 +19,8 @@ const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [showWalletMenu, setShowWalletMenu] = useState(false);
   const pathname = usePathname();
-  const { isConnected, address, openWalletModal, disconnectWallet } = useWallet();
+  const { isConnected, address, balance, openWalletModal, disconnectWallet } = useWallet();
+  const { bookmarks } = useBookmarks();
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -46,7 +48,7 @@ const Header: React.FC = () => {
               <Zap className="w-5 h-5 text-white" />
             </div>
             <span className="text-lg font-bold text-slate-900">
-              OnChain<span className="text-teal-600">AgentHub</span>
+              AI Agent<span className="text-teal-600"> Store</span>
             </span>
           </Link>
 
@@ -77,6 +79,26 @@ const Header: React.FC = () => {
               <Search className="w-5 h-5" />
             </button>
 
+            {/* Bookmarks — only show when connected */}
+            {isConnected && (
+              <Link
+                href="/bookmarks"
+                className={`relative p-2.5 rounded-lg transition-colors ${
+                  pathname === '/bookmarks'
+                    ? 'text-teal-600 bg-teal-50'
+                    : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
+                }`}
+                aria-label="My Agents"
+              >
+                <Heart className="w-5 h-5" />
+                {bookmarks.length > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-4.5 h-4.5 min-w-[18px] bg-teal-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    {bookmarks.length}
+                  </span>
+                )}
+              </Link>
+            )}
+
             {isConnected && address ? (
               <div className="relative">
                 <button
@@ -84,18 +106,42 @@ const Header: React.FC = () => {
                   className="flex items-center gap-2 px-3 py-2 bg-teal-50 border border-teal-200 rounded-xl text-sm font-medium text-teal-700 hover:bg-teal-100 transition-colors"
                 >
                   <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="font-mono text-xs">{truncateAddress(address)}</span>
+                  {balance && (
+                    <span className="text-xs font-semibold text-teal-800">
+                      {parseFloat(balance) > 0 ? `${balance} ETH` : '0 ETH'}
+                    </span>
+                  )}
+                  <span className="font-mono text-xs text-teal-600">{truncateAddress(address)}</span>
                   <ChevronDown className="w-3.5 h-3.5" />
                 </button>
 
                 {showWalletMenu && (
                   <>
                     <div className="fixed inset-0 z-10" onClick={() => setShowWalletMenu(false)} />
-                    <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-1 z-20 animate-scaleIn">
-                      <div className="px-3 py-2 border-b border-slate-100">
-                        <p className="text-xs text-slate-500">Connected</p>
-                        <p className="text-xs font-mono text-slate-700 truncate">{address}</p>
+                    <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-1 z-20 animate-scaleIn">
+                      <div className="px-3 py-2.5 border-b border-slate-100">
+                        <p className="text-xs text-slate-500">Connected Wallet</p>
+                        <p className="text-xs font-mono text-slate-700 truncate mt-0.5">{address}</p>
+                        {balance && (
+                          <div className="flex items-center gap-1.5 mt-1.5">
+                            <Coins className="w-3.5 h-3.5 text-amber-500" />
+                            <p className="text-sm font-semibold text-slate-900">{balance} ETH</p>
+                          </div>
+                        )}
                       </div>
+                      <Link
+                        href="/bookmarks"
+                        onClick={() => setShowWalletMenu(false)}
+                        className="flex items-center gap-2 px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                      >
+                        <Heart className="w-4 h-4" />
+                        My Agents
+                        {bookmarks.length > 0 && (
+                          <span className="ml-auto text-xs bg-teal-100 text-teal-700 px-1.5 py-0.5 rounded font-semibold">
+                            {bookmarks.length}
+                          </span>
+                        )}
+                      </Link>
                       <button
                         onClick={() => {
                           disconnectWallet();
@@ -166,11 +212,30 @@ const Header: React.FC = () => {
                   Search Agents
                 </button>
 
+                {isConnected && (
+                  <Link
+                    href="/bookmarks"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="w-full flex items-center gap-2 px-4 py-3 text-sm text-slate-600 hover:bg-slate-50 rounded-lg"
+                  >
+                    <Heart className="w-4 h-4" />
+                    My Agents
+                    {bookmarks.length > 0 && (
+                      <span className="ml-auto text-xs bg-teal-100 text-teal-700 px-1.5 py-0.5 rounded font-semibold">
+                        {bookmarks.length}
+                      </span>
+                    )}
+                  </Link>
+                )}
+
                 {isConnected && address ? (
                   <>
                     <div className="px-4 py-2">
                       <p className="text-xs text-slate-500">Connected Wallet</p>
                       <p className="text-xs font-mono text-slate-700">{truncateAddress(address)}</p>
+                      {balance && (
+                        <p className="text-sm font-semibold text-slate-900 mt-1">{balance} ETH</p>
+                      )}
                     </div>
                     <button
                       onClick={() => {

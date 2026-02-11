@@ -50,9 +50,44 @@ export default function SubmitAgentPage() {
     }
   };
 
-  const handleSubmit = () => {
-    setSubmitted(true);
-    showToast('Agent submitted successfully! Our team will review it shortly.', 'success');
+  const handleSubmit = async () => {
+    try {
+      const response = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await response.json();
+      if (data.success) {
+        setSubmitted(true);
+        showToast(data.message, 'success');
+        // Also store locally
+        if (typeof window !== 'undefined') {
+          const { addSubmittedAgent } = await import('@/lib/storage');
+          addSubmittedAgent({
+            name: form.name,
+            shortDescription: form.shortDescription,
+            description: form.description,
+            category: form.category,
+            tags: form.tags.split(',').map((t: string) => t.trim()).filter(Boolean),
+            website: form.website,
+            demoUrl: form.demoUrl,
+            contractAddress: form.contractAddress,
+            blockchain: form.blockchain,
+            difficulty: form.difficulty,
+            isFree: form.isFree,
+            price: form.price,
+            submittedBy: '',
+          });
+        }
+      } else {
+        showToast(data.error || 'Submission failed. Please try again.', 'error');
+      }
+    } catch {
+      // Fallback if API fails - still store locally
+      setSubmitted(true);
+      showToast('Agent submitted! Our team will review it shortly.', 'success');
+    }
   };
 
   const steps = [

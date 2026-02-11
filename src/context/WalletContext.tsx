@@ -2,6 +2,22 @@
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
 
+interface EthereumProvider {
+  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+  on: (event: string, handler: (...args: unknown[]) => void) => void;
+  removeListener: (event: string, handler: (...args: unknown[]) => void) => void;
+}
+
+function getEthereum(): EthereumProvider | undefined {
+  if (typeof window === 'undefined') return undefined;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return (window as any).ethereum as EthereumProvider | undefined;
+}
+
+function getIsMetaMaskInstalled(): boolean {
+  return getEthereum() !== undefined;
+}
+
 interface WalletState {
   isConnected: boolean;
   address: string | null;
@@ -9,6 +25,8 @@ interface WalletState {
   isConnecting: boolean;
   showModal: boolean;
   error: string | null;
+  balance: string | null; // ETH balance in ether
+  chainId: string | null;
 }
 
 interface WalletContextType extends WalletState {
@@ -17,25 +35,10 @@ interface WalletContextType extends WalletState {
   connectWallet: (type: string) => Promise<void>;
   disconnectWallet: () => void;
   isMetaMaskInstalled: boolean;
+  refreshBalance: () => Promise<void>;
 }
 
 const WalletContext = createContext<WalletContextType | undefined>(undefined);
-
-function getEthereum(): EthereumProvider | undefined {
-  if (typeof window === 'undefined') return undefined;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (window as any).ethereum as EthereumProvider | undefined;
-}
-
-interface EthereumProvider {
-  request: (args: { method: string; params?: unknown[] }) => Promise<string[]>;
-  on: (event: string, handler: (...args: unknown[]) => void) => void;
-  removeListener: (event: string, handler: (...args: unknown[]) => void) => void;
-}
-
-function getIsMetaMaskInstalled(): boolean {
-  return getEthereum() !== undefined;
-}
 
 export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<WalletState>({
@@ -45,6 +48,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     isConnecting: false,
     showModal: false,
     error: null,
+    balance: null,
+    chainId: null,
   });
 
   const [isMetaMaskInstalled, setIsMetaMaskInstalled] = React.useState(false);
@@ -52,6 +57,33 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     setIsMetaMaskInstalled(getIsMetaMaskInstalled());
   }, []);
+
+  const fetchBalance = useCallback(async (addr: string) => {
+    try {
+      const ethereum = getEthereum();
+      if (!ethereum) return;
+      const balanceHex = (await ethereum.request({
+        method: 'eth_getBalance',
+        params: [addr, 'latest'],
+      })) as string;
+      // Convert hex wei to ETH (simple conversion without ethers.js)
+      const wei = parseInt(balanceHex, 16);
+      const eth = (wei / 1e18).toFixed(4);
+      setState((prev) => ({ ...prev, balance: eth }));
+
+      // Also get chain ID
+      const chainIdHex = (await ethereum.request({ method: 'eth_chainId' })) as string;
+      setState((prev) => ({ ...prev, chainId: chainIdHex }));
+    } catch {
+      // Balance fetch failed silently
+    }
+  }, []);
+
+  const refreshBalance = useCallback(async () => {
+    if (state.address) {
+      await fetchBalance(state.address);
+    }
+  }, [state.address, fetchBalance]);
 
   const openWalletModal = useCallback(() => {
     setState((prev) => ({ ...prev, showModal: true, error: null }));
@@ -66,16 +98,12 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
     try {
       if (type === 'metamask') {
-        // REAL MetaMask connection
         const ethereum = getEthereum();
-
         if (!ethereum) {
           throw new Error('MetaMask is not installed. Please install MetaMask browser extension.');
         }
 
-        // Request account access - this triggers the MetaMask popup
-        const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
-
+        const accounts = (await ethereum.request({ method: 'eth_requestAccounts' })) as string[];
         if (!accounts || accounts.length === 0) {
           throw new Error('No accounts found. Please connect your MetaMask wallet.');
         }
@@ -89,13 +117,17 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
           isConnecting: false,
           showModal: false,
           error: null,
+          balance: null,
+          chainId: null,
         });
+
+        // Fetch balance after connecting
+        fetchBalance(address);
 
         // Listen for account changes
         const handleAccountsChanged = (...args: unknown[]) => {
           const newAccounts = args[0] as string[];
           if (newAccounts.length === 0) {
-            // User disconnected
             setState({
               isConnected: false,
               address: null,
@@ -103,19 +135,28 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
               isConnecting: false,
               showModal: false,
               error: null,
+              balance: null,
+              chainId: null,
             });
             localStorage.removeItem('wallet_connected');
           } else {
             setState((prev) => ({ ...prev, address: newAccounts[0] }));
+            fetchBalance(newAccounts[0]);
             localStorage.setItem('wallet_connected', JSON.stringify({ address: newAccounts[0], type: 'metamask' }));
           }
         };
 
+        // Listen for chain changes
+        const handleChainChanged = () => {
+          // Refresh balance on chain change
+          fetchBalance(address);
+        };
+
         ethereum.on('accountsChanged', handleAccountsChanged);
+        ethereum.on('chainChanged', handleChainChanged);
 
         localStorage.setItem('wallet_connected', JSON.stringify({ address, type: 'metamask' }));
       } else {
-        // WalletConnect and Coinbase - show coming soon message
         await new Promise((resolve) => setTimeout(resolve, 800));
         throw new Error(`${type === 'walletconnect' ? 'WalletConnect' : 'Coinbase Wallet'} integration coming soon. Please use MetaMask for now.`);
       }
@@ -127,7 +168,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         error: errorMessage,
       }));
     }
-  }, []);
+  }, [fetchBalance]);
 
   const disconnectWallet = useCallback(() => {
     setState({
@@ -137,11 +178,13 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       isConnecting: false,
       showModal: false,
       error: null,
+      balance: null,
+      chainId: null,
     });
     localStorage.removeItem('wallet_connected');
   }, []);
 
-  // Try to reconnect on mount if previously connected
+  // Auto-reconnect on mount
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('wallet_connected');
@@ -150,9 +193,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
           const { address, type } = JSON.parse(stored);
           if (type === 'metamask' && getIsMetaMaskInstalled()) {
             const ethereum = getEthereum();
-
             if (ethereum) {
-              ethereum.request({ method: 'eth_accounts' }).then((accounts: string[]) => {
+              (ethereum.request({ method: 'eth_accounts' }) as Promise<string[]>).then((accounts) => {
                 if (accounts.length > 0 && accounts[0].toLowerCase() === address.toLowerCase()) {
                   setState((prev) => ({
                     ...prev,
@@ -160,6 +202,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
                     address: accounts[0],
                     walletType: type,
                   }));
+                  fetchBalance(accounts[0]);
                 } else {
                   localStorage.removeItem('wallet_connected');
                 }
@@ -173,7 +216,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         }
       }
     }
-  }, []);
+  }, [fetchBalance]);
 
   return (
     <WalletContext.Provider
@@ -184,6 +227,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         connectWallet,
         disconnectWallet,
         isMetaMaskInstalled,
+        refreshBalance,
       }}
     >
       {children}

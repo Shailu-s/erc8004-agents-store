@@ -75,7 +75,7 @@ const faqs = [
   },
   {
     q: 'How is this different from 8004scans.io?',
-    a: 'While 8004scans.io is like "GitHub for AI Agents" (technical, for developers), OnChain AgentHub is like "Play Store for AI Agents" — simple, consumer-friendly, with no blockchain knowledge required.',
+    a: 'While 8004scans.io is like "GitHub for AI Agents" (technical, for developers), AI Agent Store is like "Play Store for AI Agents" — simple, consumer-friendly, with no blockchain knowledge required.',
   },
 ];
 
@@ -93,7 +93,7 @@ export default function HowItWorksPage() {
               <span className="text-sm text-teal-700 font-medium">Simple as 1-2-3-4</span>
             </div>
             <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 leading-tight">
-              How OnChain AgentHub Works
+              How AI Agent Store Works
             </h1>
             <p className="text-lg text-slate-500 leading-relaxed max-w-2xl mx-auto">
               We make AI agents accessible to everyone. No blockchain expertise needed.
@@ -140,7 +140,7 @@ export default function HowItWorksPage() {
         <div className="container mx-auto px-4 sm:px-6 py-16 md:py-20">
           <div className="text-center mb-12">
             <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-3">
-              Why OnChain AgentHub?
+              Why AI Agent Store?
             </h2>
             <p className="text-slate-500 max-w-xl mx-auto">
               Built for people who want to use AI, not study blockchain technology.
@@ -180,7 +180,7 @@ export default function HowItWorksPage() {
                 <tr className="border-b border-slate-200 bg-slate-50">
                   <th className="py-4 px-6 text-left text-sm font-medium text-slate-500">Feature</th>
                   <th className="py-4 px-6 text-center text-sm font-medium text-slate-500">8004scans.io</th>
-                  <th className="py-4 px-6 text-center text-sm font-semibold text-teal-700 bg-teal-50/50">AgentHub</th>
+                  <th className="py-4 px-6 text-center text-sm font-semibold text-teal-700 bg-teal-50/50">AI Agent Store</th>
                 </tr>
               </thead>
               <tbody>

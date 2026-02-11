@@ -25,6 +25,10 @@ export interface AIAgent {
   blockchain: 'ethereum' | 'polygon' | 'base' | 'arbitrum' | 'solana' | 'multi-chain';
   usageInstructions?: string;
   usageCount?: number;
+  /** Explorer URL for viewing the contract on-chain (Etherscan, Basescan, etc.) */
+  explorerUrl?: string;
+  /** Token symbol if the agent has an associated token */
+  tokenSymbol?: string;
 }
 
 export type AgentCategory =
@@ -46,6 +50,7 @@ export interface AgentReview {
   agentId: string;
   userId: string;
   userName: string;
+  walletAddress?: string;
   rating: number;
   comment: string;
   createdAt: Date;
@@ -80,7 +85,7 @@ export const CATEGORY_META: Record<AgentCategory, { label: string; emoji: string
   'development': { label: 'Developer Tools', emoji: '💻', color: 'bg-cyan-100 text-cyan-700' },
   'security': { label: 'Security', emoji: '🛡️', color: 'bg-red-100 text-red-700' },
   'entertainment': { label: 'Entertainment', emoji: '🎮', color: 'bg-rose-100 text-rose-700' },
-  'other': { label: 'Other', emoji: '🔧', color: 'bg-slate-100 text-slate-700' },
+  'other': { label: 'Infrastructure', emoji: '🔧', color: 'bg-slate-100 text-slate-700' },
 };
 
 export const STATUS_META: Record<AIAgent['status'], { label: string; color: string }> = {
@@ -88,3 +93,20 @@ export const STATUS_META: Record<AIAgent['status'], { label: string; color: stri
   'beta': { label: 'Beta', color: 'bg-amber-100 text-amber-700 border-amber-200' },
   'coming-soon': { label: 'Coming Soon', color: 'bg-slate-100 text-slate-500 border-slate-200' },
 };
+
+/** Build an explorer URL for a contract address on a given chain */
+export function getExplorerUrl(contractAddress: string, blockchain: string): string {
+  const explorers: Record<string, string> = {
+    ethereum: 'https://etherscan.io/address/',
+    polygon: 'https://polygonscan.com/address/',
+    base: 'https://basescan.org/address/',
+    arbitrum: 'https://arbiscan.io/address/',
+    solana: 'https://solscan.io/account/',
+  };
+  const base = explorers[blockchain] || explorers.ethereum;
+  return `${base}${contractAddress}`;
+}
+
+/** ERC-8004 Identity Registry on Ethereum mainnet */
+export const ERC8004_REGISTRY = '0x8004a6090Cd10A7288092483047B097295Fb8847';
+export const ERC8004_REGISTRY_URL = `https://etherscan.io/address/${ERC8004_REGISTRY}`;

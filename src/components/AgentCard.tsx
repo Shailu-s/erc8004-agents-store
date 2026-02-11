@@ -1,10 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Star, Shield, ArrowRight, ExternalLink } from 'lucide-react';
+import { Star, Shield, ArrowRight, ExternalLink, Heart, Rocket } from 'lucide-react';
 import { AIAgent, STATUS_META } from '@/types/agent';
 import { getCategoryColor, getDifficultyConfig, formatPrice, formatNumber } from '@/lib/utils';
 import Link from 'next/link';
+import { useWallet } from '@/context/WalletContext';
+import { useBookmarks } from '@/context/BookmarkContext';
+import { useToast } from '@/context/ToastContext';
 
 interface AgentCardProps {
   agent: AIAgent;
@@ -15,6 +18,40 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
   const categoryColor = getCategoryColor(agent.category);
   const statusMeta = STATUS_META[agent.status];
   const hasRealWebsite = agent.website && agent.website !== '#';
+  const hasRealDemo = agent.demoUrl && agent.demoUrl !== '#';
+  const { isConnected } = useWallet();
+  const { isBookmarked, toggleBookmark, isTried, markTried } = useBookmarks();
+  const { showToast } = useToast();
+
+  const bookmarked = isBookmarked(agent.id);
+  const tried = isTried(agent.id);
+
+  const handleBookmark = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!isConnected) {
+      showToast('Connect your wallet to bookmark agents', 'info');
+      return;
+    }
+    toggleBookmark(agent.id);
+    if (!bookmarked) {
+      showToast(`${agent.name} added to My Agents`, 'success');
+    }
+  };
+
+  const handleLaunch = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = hasRealDemo ? agent.demoUrl! : hasRealWebsite ? agent.website! : null;
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      if (isConnected) {
+        markTried(agent.id);
+      }
+    } else {
+      showToast('Demo coming soon — check back later!', 'info');
+    }
+  };
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 p-6 card-hover h-full flex flex-col group relative">
@@ -22,6 +59,13 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
       {agent.status !== 'live' && (
         <div className={`absolute top-3 right-3 px-2 py-0.5 rounded-md text-[10px] font-semibold border ${statusMeta.color}`}>
           {statusMeta.label}
+        </div>
+      )}
+
+      {/* Tried Badge */}
+      {tried && (
+        <div className="absolute top-3 left-3 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-100 text-sky-700 border border-sky-200">
+          Tried
         </div>
       )}
 
@@ -77,6 +121,19 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
         )}
       </div>
 
+      {/* Action Row — Launch + Bookmark */}
+      {(hasRealDemo || hasRealWebsite) && (
+        <div className="mb-4">
+          <button
+            onClick={handleLaunch}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white rounded-lg text-sm font-semibold transition-all shadow-sm hover:shadow-md"
+          >
+            <Rocket className="w-3.5 h-3.5" />
+            Launch Agent
+          </button>
+        </div>
+      )}
+
       {/* Footer */}
       <div className="flex items-center justify-between pt-4 border-t border-slate-100">
         <div className="flex items-center gap-3">
@@ -97,6 +154,19 @@ const AgentCard: React.FC<AgentCardProps> = ({ agent }) => {
         </div>
 
         <div className="flex items-center gap-1.5">
+          {/* Bookmark */}
+          <button
+            onClick={handleBookmark}
+            className={`p-1.5 rounded-md transition-colors ${
+              bookmarked
+                ? 'text-rose-500 hover:text-rose-600 bg-rose-50'
+                : 'text-slate-300 hover:text-rose-400 hover:bg-rose-50'
+            }`}
+            title={bookmarked ? 'Remove bookmark' : 'Bookmark agent'}
+          >
+            <Heart className={`w-3.5 h-3.5 ${bookmarked ? 'fill-rose-500' : ''}`} />
+          </button>
+
           {hasRealWebsite && (
             <a
               href={agent.website!}

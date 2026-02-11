@@ -108,16 +108,16 @@ export default function Home() {
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight animate-fadeInUp">
-              <span className="text-white" style={{ textShadow: '0 2px 20px rgba(0,0,0,0.3)' }}>
+              <span className="text-white drop-shadow-lg">
                 Discover AI Agents.
               </span>
               <br />
-              <span className="gradient-text">Use Them Instantly.</span>
+              <span className="gradient-text drop-shadow-lg">Use Them Instantly.</span>
             </h1>
 
-            <p className="text-lg md:text-xl text-slate-300 mb-10 max-w-2xl mx-auto leading-relaxed animate-fadeInUp" style={{ animationDelay: '0.1s' }}>
-              The marketplace for real onchain AI agents — from AIXBT to Luna to ElizaOS.
-              Browse, try demos, and start automating.
+            <p className="text-lg md:text-xl text-slate-200 mb-10 max-w-2xl mx-auto leading-relaxed animate-fadeInUp" style={{ animationDelay: '0.1s', textShadow: '0 1px 8px rgba(0,0,0,0.3)' }}>
+              The marketplace for onchain AI agents — from AIXBT to Bittensor to ElizaOS.
+              Browse {stats.totalAgents}+ agents, try demos, and start automating.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fadeInUp" style={{ animationDelay: '0.2s' }}>

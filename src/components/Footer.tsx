@@ -14,7 +14,7 @@ const Footer: React.FC = () => {
                 <Zap className="w-5 h-5 text-white" />
               </div>
               <span className="text-lg font-bold">
-                OnChain<span className="text-teal-400">AgentHub</span>
+                AI Agent<span className="text-teal-400"> Store</span>
               </span>
             </Link>
             <p className="text-slate-400 text-sm leading-relaxed mb-6">
@@ -40,8 +40,8 @@ const Footer: React.FC = () => {
             <ul className="space-y-3">
               <li><Link href="/" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Discover Agents</Link></li>
               <li><Link href="/categories" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Categories</Link></li>
-              <li><Link href="/categories" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Featured Agents</Link></li>
-              <li><Link href="/categories" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Free Agents</Link></li>
+              <li><Link href="/bookmarks" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">My Agents</Link></li>
+              <li><a href="https://etherscan.io/address/0x8004a6090Cd10A7288092483047B097295Fb8847" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">ERC-8004 Registry</a></li>
             </ul>
           </div>
 
@@ -63,7 +63,7 @@ const Footer: React.FC = () => {
               <li><Link href="/how-it-works" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">About</Link></li>
               <li><Link href="/how-it-works" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Privacy Policy</Link></li>
               <li><Link href="/how-it-works" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Terms of Service</Link></li>
-              <li><a href="mailto:hello@onchainagenthub.com" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Contact</a></li>
+              <li><a href="mailto:hello@aiagentstore.com" className="text-slate-400 hover:text-teal-400 text-sm transition-colors">Contact</a></li>
             </ul>
           </div>
         </div>
@@ -71,7 +71,7 @@ const Footer: React.FC = () => {
         {/* Bottom bar */}
         <div className="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
           <p className="text-slate-500 text-sm">
-            &copy; {new Date().getFullYear()} OnChain AgentHub. All rights reserved.
+            &copy; {new Date().getFullYear()} AI Agent Store. All rights reserved.
           </p>
           <p className="text-slate-600 text-xs">
             Built for normal people who want to use AI agents, not study blockchain.

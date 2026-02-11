@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { WalletProvider } from '@/context/WalletContext';
 import { ToastProvider } from '@/context/ToastContext';
+import { BookmarkProvider } from '@/context/BookmarkContext';
 import WalletModal from '@/components/WalletModal';
 
 const geistSans = Geist({
@@ -18,9 +19,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OnChain AgentHub - The Play Store for AI Agents",
-  description: "Discover, try, and use AI agents easily. No technical knowledge required. Find the perfect AI agent for your needs in seconds.",
-  keywords: ["AI agents", "marketplace", "blockchain", "onchain", "automation"],
+  title: "AI Agent Store - Discover & Use AI Agents Instantly",
+  description: "The marketplace for onchain AI agents. Discover, try demos, read reviews, and start using AI agents in seconds. No technical knowledge required.",
+  keywords: ["AI agents", "agent store", "marketplace", "blockchain", "ERC-8004", "onchain", "automation"],
 };
 
 export default function RootLayout({
@@ -33,12 +34,14 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <WalletProvider>
           <ToastProvider>
-            <div className="flex flex-col min-h-screen">
-              <Header />
-              <main className="flex-1">{children}</main>
-              <Footer />
-            </div>
-            <WalletModal />
+            <BookmarkProvider>
+              <div className="flex flex-col min-h-screen">
+                <Header />
+                <main className="flex-1">{children}</main>
+                <Footer />
+              </div>
+              <WalletModal />
+            </BookmarkProvider>
           </ToastProvider>
         </WalletProvider>
       </body>

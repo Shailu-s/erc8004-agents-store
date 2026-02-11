@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useParams, notFound } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   Star,
@@ -15,18 +15,25 @@ import {
   Play,
   Copy,
   Check,
+  Heart,
+  Rocket,
+  FileSearch,
 } from 'lucide-react';
 import { getAgentById, getRelatedAgents, mockReviews } from '@/data/agents';
 import { getCategoryColor, getDifficultyConfig, getBlockchainConfig, formatPrice, formatNumber, truncateAddress, timeAgo } from '@/lib/utils';
-import { CATEGORY_META, STATUS_META } from '@/types/agent';
+import { CATEGORY_META, STATUS_META, ERC8004_REGISTRY_URL, getExplorerUrl } from '@/types/agent';
 import AgentCard from '@/components/AgentCard';
 import { useToast } from '@/context/ToastContext';
+import { useWallet } from '@/context/WalletContext';
+import { useBookmarks } from '@/context/BookmarkContext';
 
 export default function AgentDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const agent = getAgentById(id);
   const { showToast } = useToast();
+  const { isConnected } = useWallet();
+  const { isBookmarked, toggleBookmark, markTried } = useBookmarks();
   const [copied, setCopied] = React.useState(false);
 
   if (!agent) {
@@ -53,6 +60,8 @@ export default function AgentDetailPage() {
   const blockchain = getBlockchainConfig(agent.blockchain);
   const categoryColor = getCategoryColor(agent.category);
 
+  const bookmarked = isBookmarked(agent.id);
+
   const handleCopyAddress = () => {
     navigator.clipboard.writeText(agent.contractAddress);
     setCopied(true);
@@ -63,7 +72,11 @@ export default function AgentDetailPage() {
   const hasRealDemo = agent.demoUrl && agent.demoUrl !== '#';
   const hasRealWebsite = agent.website && agent.website !== '#';
 
-  const handleTryDemo = () => {
+  // Build the explorer URL
+  const explorerUrl = agent.explorerUrl || getExplorerUrl(agent.contractAddress, agent.blockchain);
+  const isPlaceholderAddress = agent.contractAddress.startsWith('0x') && agent.contractAddress.length < 42;
+
+  const handleLaunchAgent = () => {
     if (hasRealDemo) {
       window.open(agent.demoUrl!, '_blank', 'noopener,noreferrer');
     } else if (hasRealWebsite) {
@@ -71,6 +84,23 @@ export default function AgentDetailPage() {
       showToast('Redirecting to the agent website — demo coming soon!', 'info');
     } else {
       showToast('Demo for this agent is coming soon. Check back later!', 'info');
+      return;
+    }
+    if (isConnected) {
+      markTried(agent.id);
+    }
+  };
+
+  const handleBookmark = () => {
+    if (!isConnected) {
+      showToast('Connect your wallet to bookmark agents', 'info');
+      return;
+    }
+    toggleBookmark(agent.id);
+    if (!bookmarked) {
+      showToast(`${agent.name} added to My Agents`, 'success');
+    } else {
+      showToast(`${agent.name} removed from My Agents`, 'info');
     }
   };
 
@@ -108,6 +138,11 @@ export default function AgentDetailPage() {
                     {STATUS_META[agent.status].label}
                   </span>
                 )}
+                {agent.tokenSymbol && (
+                  <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-violet-100 text-violet-700 border border-violet-200">
+                    ${agent.tokenSymbol}
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -138,11 +173,23 @@ export default function AgentDetailPage() {
               </div>
 
               <button
-                onClick={handleTryDemo}
+                onClick={handleLaunchAgent}
                 className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-600 hover:to-emerald-700 text-white font-semibold rounded-xl shadow-sm hover:shadow-md transition-all mb-3"
               >
-                <Play className="w-4 h-4" />
-                {hasRealDemo ? 'Try Demo' : hasRealWebsite ? 'Visit Project' : 'Demo Coming Soon'}
+                <Rocket className="w-4 h-4" />
+                {hasRealDemo ? 'Launch Agent' : hasRealWebsite ? 'Visit Project' : 'Demo Coming Soon'}
+              </button>
+
+              <button
+                onClick={handleBookmark}
+                className={`w-full flex items-center justify-center gap-2 px-6 py-3 border rounded-xl text-sm font-medium transition-colors mb-3 ${
+                  bookmarked
+                    ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100'
+                    : 'border-slate-200 hover:border-slate-300 text-slate-700 hover:text-slate-900'
+                }`}
+              >
+                <Heart className={`w-4 h-4 ${bookmarked ? 'fill-rose-500' : ''}`} />
+                {bookmarked ? 'Bookmarked' : 'Bookmark Agent'}
               </button>
 
               {hasRealWebsite && (
@@ -306,6 +353,32 @@ export default function AgentDetailPage() {
                 <div>
                   <p className="text-xs text-slate-500 mb-1">Blockchain</p>
                   <p className={`text-sm font-medium capitalize ${blockchain.color}`}>{blockchain.label}</p>
+                </div>
+
+                {/* Explorer Links */}
+                <div className="pt-3 mt-3 border-t border-slate-100 space-y-2">
+                  {!isPlaceholderAddress && (
+                    <a
+                      href={explorerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 text-xs font-medium text-teal-600 hover:text-teal-700 transition-colors"
+                    >
+                      <FileSearch className="w-3.5 h-3.5" />
+                      View on {agent.blockchain === 'base' ? 'BaseScan' : agent.blockchain === 'polygon' ? 'PolygonScan' : agent.blockchain === 'arbitrum' ? 'Arbiscan' : 'Etherscan'}
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  <a
+                    href={ERC8004_REGISTRY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-xs font-medium text-violet-600 hover:text-violet-700 transition-colors"
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    ERC-8004 Registry
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
               </div>
             </div>
