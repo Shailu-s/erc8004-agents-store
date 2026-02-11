@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OnChain AgentHub Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .test {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: #0070f3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #0051a8;
+        }
+    </style>
+</head>
+<body>
+    <h1>OnChain AgentHub - UI Test</h1>
+
+    <div class="test">
+        <h2>Test 1: Development Server</h2>
+        <p>Status: <span id="server-status">Checking...</span></p>
+        <button onclick="testServer()">Test Server Connection</button>
+    </div>
+
+    <div class="test">
+        <h2>Test 2: API Endpoint</h2>
+        <p>Status: <span id="api-status">Checking...</span></p>
+        <button onclick="testAPI()">Test API</button>
+        <div id="api-result" style="margin-top: 10px; font-family: monospace; white-space: pre; background: #f5f5f5; padding: 10px; display: none;"></div>
+    </div>
+
+    <div class="test">
+        <h2>Test 3: Open Application</h2>
+        <p>Click the button below to open the application in your browser:</p>
+        <button onclick="window.open('http://localhost:3001', '_blank')">Open OnChain AgentHub</button>
+    </div>
+
+    <div class="test">
+        <h2>What to Check in the UI:</h2>
+        <ol>
+            <li>✅ <strong>Homepage loads</strong> with hero section</li>
+            <li>✅ <strong>Agent cards display</strong> (6 example agents)</li>
+            <li>✅ <strong>Search bar works</strong> - try typing "social" or "finance"</li>
+            <li>✅ <strong>Category filters work</strong> - click category buttons</li>
+            <li>✅ <strong>"Try Demo" buttons</strong> - should open new tabs</li>
+            <li>✅ <strong>Mobile responsive</strong> - resize browser window</li>
+            <li>✅ <strong>Stats dashboard</strong> shows numbers</li>
+        </ol>
+    </div>
+
+    <script>
+        async function testServer() {
+            try {
+                const response = await fetch('http://localhost:3001');
+                if (response.ok) {
+                    document.getElementById('server-status').innerHTML = '<span class="success">✅ Running on http://localhost:3001</span>';
+                } else {
+                    document.getElementById('server-status').innerHTML = '<span class="error">❌ Server error: ' + response.status + '</span>';
+                }
+            } catch (error) {
+                document.getElementById('server-status').innerHTML = '<span class="error">❌ Cannot connect to server</span>';
+            }
+        }
+
+        async function testAPI() {
+            try {
+                const response = await fetch('http://localhost:3001/api/agents');
+                const data = await response.json();
+                document.getElementById('api-status').innerHTML = '<span class="success">✅ API working (' + data.agents.length + ' agents)</span>';
+                document.getElementById('api-result').style.display = 'block';
+                document.getElementById('api-result').innerHTML = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('api-status').innerHTML = '<span class="error">❌ API error: ' + error + '</span>';
+            }
+        }
+
+        // Run initial tests
+        testServer();
+        testAPI();
+    </script>
+</body>
+</html>

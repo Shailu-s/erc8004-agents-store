@@ -1,0 +1,212 @@
+[
+  {
+    "timestamp": "2026-02-11T18:38:11.492Z",
+    "type": "info",
+    "message": "=== TESTING HOMEPAGE ==="
+  },
+  {
+    "timestamp": "2026-02-11T18:38:12.651Z",
+    "type": "success",
+    "message": "Homepage loaded successfully"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:12.655Z",
+    "type": "info",
+    "message": "Hero title: \"Discover AI Agents.Use Them Instantly.\""
+  },
+  {
+    "timestamp": "2026-02-11T18:38:12.665Z",
+    "type": "info",
+    "message": "Hero background color: rgba(0, 0, 0, 0)"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:12.665Z",
+    "type": "success",
+    "message": "Browse Agents button found"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:42.674Z",
+    "type": "error",
+    "message": "Homepage test error: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /browse agents/i }).first()\n"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:42.674Z",
+    "type": "info",
+    "message": "\n=== TESTING HEADER NAVIGATION ==="
+  },
+  {
+    "timestamp": "2026-02-11T18:38:44.547Z",
+    "type": "success",
+    "message": "✅ \"Discover\" → / works"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:46.525Z",
+    "type": "success",
+    "message": "✅ \"Categories\" → /categories works"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:48.290Z",
+    "type": "success",
+    "message": "✅ \"Submit Agent\" → /submit works"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:50.090Z",
+    "type": "success",
+    "message": "✅ \"How It Works\" → /how-it-works works"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:50.267Z",
+    "type": "info",
+    "message": "\n=== TESTING WALLET CONNECTION ==="
+  },
+  {
+    "timestamp": "2026-02-11T18:38:51.374Z",
+    "type": "success",
+    "message": "Connect Wallet button found"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:52.196Z",
+    "type": "success",
+    "message": "All wallet options found (MetaMask, WalletConnect, Coinbase)"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:54.518Z",
+    "type": "success",
+    "message": "Wallet connected - address shown in header"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:54.519Z",
+    "type": "info",
+    "message": "\n=== TESTING AGENT CARD CLICK ==="
+  },
+  {
+    "timestamp": "2026-02-11T18:38:55.650Z",
+    "type": "success",
+    "message": "Found agent card with href: /agents/1"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:56.670Z",
+    "type": "success",
+    "message": "Agent detail page loaded: http://localhost:3000/agents/1"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:56.778Z",
+    "type": "success",
+    "message": "Agent detail page has reviews: true"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:56.778Z",
+    "type": "error",
+    "message": "Agent detail page has related agents: false"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:56.778Z",
+    "type": "success",
+    "message": "Agent detail page has pricing info: true"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:56.778Z",
+    "type": "info",
+    "message": "\n=== TESTING CATEGORIES PAGE ==="
+  },
+  {
+    "timestamp": "2026-02-11T18:38:57.872Z",
+    "type": "success",
+    "message": "Categories page loaded successfully"
+  },
+  {
+    "timestamp": "2026-02-11T18:38:57.976Z",
+    "type": "success",
+    "message": "Found 0 category mentions"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:27.968Z",
+    "type": "error",
+    "message": "Categories page test error: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('a, button').filter({ hasText: /DeFi|Trading/i }).first()\n"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:27.969Z",
+    "type": "info",
+    "message": "\n=== TESTING SUBMIT PAGE ==="
+  },
+  {
+    "timestamp": "2026-02-11T18:39:29.092Z",
+    "type": "success",
+    "message": "Submit page loaded successfully"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:29.194Z",
+    "type": "success",
+    "message": "Submit page has 3 inputs and 5 buttons"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:29.195Z",
+    "type": "success",
+    "message": "Multi-step form indicators found: true"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:29.195Z",
+    "type": "info",
+    "message": "\n=== TESTING HOW IT WORKS PAGE ==="
+  },
+  {
+    "timestamp": "2026-02-11T18:39:30.309Z",
+    "type": "success",
+    "message": "How It Works page loaded successfully"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:30.529Z",
+    "type": "success",
+    "message": "Found 2 FAQ-related elements"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.265Z",
+    "type": "success",
+    "message": "FAQ toggle clicked"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.266Z",
+    "type": "success",
+    "message": "Comparison table found: true"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.266Z",
+    "type": "info",
+    "message": "\n=== TESTING API ENDPOINT ==="
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.291Z",
+    "type": "success",
+    "message": "API endpoint works - returned 12 agents"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.291Z",
+    "type": "info",
+    "message": "API stats: {\"total\":12,\"page\":1,\"totalPages\":1,\"hasMore\":false}"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.291Z",
+    "type": "info",
+    "message": "\n=== TEST SUMMARY ==="
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.291Z",
+    "type": "info",
+    "message": "Total tests: 26"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.291Z",
+    "type": "success",
+    "message": "Passed: 23"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.291Z",
+    "type": "error",
+    "message": "Failed: 3"
+  },
+  {
+    "timestamp": "2026-02-11T18:39:31.291Z",
+    "type": "info",
+    "message": "Success rate: 88.5%"
+  }
+]
